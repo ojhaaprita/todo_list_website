@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Todo — Your daily focus</title>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#202238;--muted:#85889e;--purple:#7466e8;--purple2:#a59bff;--line:#ececf4;--green:#2fba87;--shadow:0 18px 55px rgba(38,38,74,.08}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(135deg,#f6f5ff,#f6f8fc 60%,#effaf7);color:var(--ink);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:40px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.5px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#a99dff);display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 8px 18px #7466e844}.date{color:var(--muted);font-size:14px}
+.hero{margin-bottom:25px}.hero h1{font-size:clamp(28px,5vw,40px);margin:0 0 8px;letter-spacing:-1.4px}.hero p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:22px}.panel,.maincard{background:var(--card);border:1px solid #ffffffaa;border-radius:24px;box-shadow:var(--shadow)}
+.panel{padding:24px}.maincard{padding:25px}
+.stat{padding:18px;border-radius:18px;background:linear-gradient(135deg,#f0edff,#f9f8ff);margin-bottom:18px}.stat .num{font-size:34px;font-weight:800;color:var(--purple)}.stat .label{color:var(--muted);font-size:13px;margin-top:2px}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:12px 0 8px}.progress{height:8px;border-radius:99px;background:#e8e7f4;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--purple2));border-radius:99px;transition:width .25s}
+.side-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:24px 0 12px}.filter{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:12px;color:#666981;cursor:pointer;margin:4px 0;transition:.15s}.filter:hover,.filter.active{background:#f1efff;color:var(--purple);font-weight:700}.count{background:#eeeef5;border-radius:9px;padding:3px 8px;font-size:12px}
+.addrow{display:flex;gap:10px;margin-bottom:23px}.addrow input{flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;outline:none;font-size:15px;background:#fbfbfe}.addrow input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7466e81a}.addbtn{border:0;border-radius:14px;background:var(--purple);color:white;padding:0 19px;font-weight:700;cursor:pointer;box-shadow:0 7px 16px #7466e833}.addbtn:hover{background:#6254d4}
+.taskhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.taskhead h2{font-size:19px;margin:0}.taskhead span{font-size:13px;color:var(--muted)}
+.tasks{display:flex;flex-direction:column;gap:10px}.task{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:15px;transition:.15s}.task:hover{border-color:#d8d4ff;background:#fcfbff}.check{width:21px;height:21px;border:2px solid #d4d4e2;border-radius:7px;display:grid;place-items:center;cursor:pointer;flex-shrink:0}.task.done .check{background:var(--green);border-color:var(--green);color:white}.tasktext{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.task.done .tasktext{text-decoration:line-through;color:#a4a6b5}.actions{display:flex;gap:5px}.iconbtn{border:0;background:transparent;color:#9a9bad;cursor:pointer;font-size:16px;padding:7px;border-radius:8px}.iconbtn:hover{background:#f1efff;color:var(--purple)}.empty{text-align:center;padding:45px 10px;color:var(--muted)}.empty .emoji{font-size:36px;margin-bottom:10px}.empty strong{display:block;color:var(--ink);margin-bottom:5px}
+.clear{font-size:12px;color:#a1a2b2;background:none;border:0;cursor:pointer}.clear:hover{color:#e05e73}
+@media(max-width:720px){.wrap{padding:24px 15px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:17px}.stat{grid-column:1/-1;margin:0}.side-title{grid-column:1/-1;margin:8px 0 0}.filter{margin:0;padding:9px}.maincard{padding:18px}.date{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand"><div class="logo">✓</div>Todo<span style="color:var(--purple)">.</span></div><div class="date" id="date"></div></header>
+  <section class="hero"><h1>Good day! ✨</h1><p>Small steps every day lead to big results. Let's get things done.</p></section>
+  <div class="layout">
+    <aside class="panel">
+      <div class="stat"><div class="num" id="remaining">0</div><div class="label">tasks left to complete</div><div class="progress-label"><span>Daily progress</span><span id="percent">0%</span></div><div class="progress"><div class="bar" id="bar"></div></div></div>
+      <div class="side-title">View tasks</div>
+      <div class="filter active" data-filter="all">All tasks <span class="count" id="allCount">0</span></div>
+      <div class="filter" data-filter="active">Pending <span class="count" id="activeCount">0</span></div>
+      <div class="filter" data-filter="done">Completed <span class="count" id="doneCount">0</span></div>
+    </aside>
+    <main class="maincard">
+      <div class="addrow"><input id="taskInput" placeholder="What do you need to do today?" maxlength="140" /><button class="addbtn" id="addBtn">＋ Add task</button></div>
+      <div class="taskhead"><h2 id="listTitle">All tasks</h2><span id="subtext"></span></div>
+      <div class="tasks" id="tasks"></div>
+    </main>
+  </div>
+</div>
+<script>
+const KEY='todo.tasks.v1';
+let tasks=JSON.parse(localStorage.getItem(KEY)||'[]');
+let current='all';
+const $=id=>document.getElementById(id);
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));render()}
+function add(){const text=$('taskInput').value.trim();if(!text)return;$('taskInput').value='';tasks.unshift({id:Date.now(),text,done:false});save()}
+$('addBtn').addEventListener('click',add);
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+document.querySelectorAll('.filter').forEach(el=>el.addEventListener('click',()=>{current=el.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===el));render()}));
+function render(){
+ const done=tasks.filter(t=>t.done).length, active=tasks.length-done, pct=tasks.length?Math.round(done/tasks.length*100):0;
+ $('remaining').textContent=active;$('percent').textContent=pct+'%';$('bar').style.width=pct+'%';
+ $('allCount').textContent=tasks.length;$('activeCount').textContent=active;$('doneCount').textContent=done;
+ $('listTitle').textContent=current==='all'?'All tasks':current==='active'?'Pending tasks':'Completed tasks';
+ $('subtext').textContent=tasks.length?`${tasks.length} total`: '';
+ const shown=tasks.filter(t=>current==='all'||(current==='active'&&!t.done)||(current==='done'&&t.done));
+ const holder=$('tasks');holder.innerHTML='';
+ if(!shown.length){holder.innerHTML=`<div class="empty"><div class="emoji">${current==='done'?'🎉':'📝'}</div><strong>${current==='done'?'Nothing completed yet':'Your list is clear!'}</strong>${current==='done'?'Complete a task and it will appear here.':'Add a task above to get started.'}</div>`;return}
+ shown.forEach(t=>{
+  const row=document.createElement('div');row.className='task'+(t.done?' done':'');
+  const check=document.createElement('div');check.className='check';check.innerHTML=t.done?'✓':'';check.onclick=()=>{t.done=!t.done;save()};
+  const txt=document.createElement('div');txt.className='tasktext';txt.textContent=t.text;
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='iconbtn';edit.title='Edit';edit.textContent='✎';edit.onclick=()=>{const next=prompt('Edit your task:',t.text);if(next!==null&&next.trim()){t.text=next.trim();save()}};
+  const del=document.createElement('button');del.className='iconbtn';del.title='Delete';del.textContent='×';del.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);save()};
+  actions.append(edit,del);row.append(check,txt,actions);holder.append(row);
+ });
+}
+render();
+</script>
+</body>
+</html>
